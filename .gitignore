@@ -1,0 +1,14 @@
+# Blood build outputs
+/franco-blood
+/franco-blood.exe
+*.wasm.bak
+.blood/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local test artifacts
+*.png.bak

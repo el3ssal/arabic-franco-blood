@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<title>About — Arabic ↔ Franco, Blood Edition</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f7f5ef; color: #1e2433;
+         max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.7; }
+  h1 { font-family: Georgia, serif; font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin-top: 28px; }
+  a { color: #0e6e64; font-weight: 600; }
+  .ar { direction: rtl; text-align: right; }
+  code { background: #f1ecdf; padding: 1px 6px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<h1>About this edition</h1>
+<p>This is an experimental edition of
+<a href="https://el3ssal.github.io/arabic-franco/">Arabic ↔ Franco</a>,
+a converter between Arabic script and Franco (Latin-script Arabic as written
+in Egypt). The dictionaries, rules, and interface are the same as the original.
+What changed is the engine: instead of JavaScript, the conversion core is
+written in <a href="https://github.com/anomalyco/blood">Blood</a> — a
+programming language whose first public release came out in December 2026 —
+and compiled to WebAssembly, so it runs in your browser with no server.</p>
+<p>Blood is pre-alpha software. This page is a real-world test of it, not a
+claim that it is production-ready. The original JavaScript edition remains
+the stable one, and both editions must produce identical results: the Blood
+engine is checked against the original test cases.</p>
+<p>Everything runs on your device. There is no account, no tracking, and the
+page works offline after the first load.</p>
+<p><a href="./index.html">← Back to the converter</a> ·
+<a href="https://github.com/el3ssal/arabic-franco-blood">Source on GitHub</a></p>
+
+<div class="ar" lang="ar">
+<h2>عن النسخة دي</h2>
+<p>دي نسخة تجريبية من أداة
+<a href="https://el3ssal.github.io/arabic-franco/">العربي ↔ الفرانكو</a>.
+القواميس والقواعد والواجهة هي هي بتاعة الأصلية. اللي اتغير هو المحرك:
+بدل JavaScript، قلب التحويل مكتوب بلغة
+<a href="https://github.com/anomalyco/blood">Blood</a> — لغة برمجة أول إصدار
+عام ليها طلع في ديسمبر 2026 — ومتحوّل لـ WebAssembly عشان يشتغل في
+متصفحك من غير سيرفر.</p>
+<p>Blood لسه في مرحلة ما قبل الألفا. الصفحة دي اختبار حقيقي ليها، مش
+ادعاء إنها جاهزة للإنتاج. النسخة الأصلية بـ JavaScript هي المستقرة،
+والنسختين لازم يطلعوا نفس النتائج: محرك Blood بيتم اختباره بنفس حالات
+اختبار الأصلي.</p>
+<p>كل حاجة بتشتغل على جهازك. مفيش حساب ولا تتبع، والصفحة بتشتغل
+أوفلاين بعد أول تحميل.</p>
+<p><a href="./index.html">ارجع للمحوّل ←</a></p>
+</div>
+</body>
+</html>

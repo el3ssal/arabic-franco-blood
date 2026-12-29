@@ -1,0 +1,702 @@
+// Arabic <-> Franco converter core, ported from el3ssal/arabic-franco
+// (docs/index.html) to Blood 0.0.26. Dictionaries and rules are generated
+// from the original tables so behaviour matches the JavaScript version.
+namespace franco_blood
+
+// BEGIN GENERATED TABLES (tools/gen_tables.py from data/tables.json)
+priv fn ar_dict(w: str) -> str {
+    match w {
+        "انا" => "ana",
+        "أنا" => "ana",
+        "انت" => "enta",
+        "إنت" => "enta",
+        "انتي" => "enty",
+        "إنتي" => "enty",
+        "احنا" => "e7na",
+        "إحنا" => "e7na",
+        "هو" => "howa",
+        "هي" => "heya",
+        "هم" => "homa",
+        "ايه" => "eh",
+        "إيه" => "eh",
+        "ليه" => "leh",
+        "فين" => "fen",
+        "امتى" => "emta",
+        "إمتى" => "emta",
+        "ازيك" => "ezayak",
+        "إزيك" => "ezayak",
+        "ازيكم" => "ezayokom",
+        "عامل" => "3amel",
+        "عاملة" => "3amla",
+        "عاملين" => "3amlen",
+        "تمام" => "tamam",
+        "كويس" => "kwayes",
+        "كويسة" => "kwayesa",
+        "الحمد" => "el7amd",
+        "لله" => "lellah",
+        "ان" => "in",
+        "إن" => "in",
+        "شاء" => "sha2",
+        "الله" => "allah",
+        "ماشي" => "mashy",
+        "حاضر" => "7ader",
+        "طيب" => "tayeb",
+        "يلا" => "yalla",
+        "بينا" => "bena",
+        "عشان" => "3ashan",
+        "علشان" => "3alashan",
+        "مش" => "mesh",
+        "بس" => "bas",
+        "كده" => "keda",
+        "كدا" => "keda",
+        "دلوقتي" => "delwa2ty",
+        "النهاردة" => "elnaharda",
+        "النهارده" => "elnaharda",
+        "بكرة" => "bokra",
+        "بكره" => "bokra",
+        "امبارح" => "embare7",
+        "عايز" => "3ayez",
+        "عايزة" => "3ayza",
+        "عايزين" => "3ayzen",
+        "بحبك" => "ba7ebak",
+        "حبيبي" => "7abiby",
+        "يا" => "ya",
+        "صاحبي" => "sa7by",
+        "اخويا" => "a5oya",
+        "أخويا" => "a5oya",
+        "في" => "fe",
+        "فى" => "fe",
+        "من" => "men",
+        "على" => "3ala",
+        "علي" => "3ala",
+        "مع" => "ma3a",
+        "ده" => "da",
+        "دي" => "de",
+        "دول" => "dol",
+        "اللي" => "elly",
+        "اللى" => "elly",
+        "حد" => "7ad",
+        "حاجة" => "7aga",
+        "شوية" => "shwaya",
+        "كتير" => "kteer",
+        "قوي" => "awy",
+        "اوي" => "awy",
+        "ممكن" => "momken",
+        "لازم" => "lazem",
+        "اكيد" => "akeed",
+        "أكيد" => "akeed",
+        "شكرا" => "shokran",
+        "شكراً" => "shokran",
+        "عفوا" => "3afwan",
+        _ => "",
+    }
+}
+
+priv fn fr_dict(w: str) -> str {
+    match w {
+        "ana" => "أنا",
+        "enta" => "إنت",
+        "enty" => "إنتي",
+        "enti" => "إنتي",
+        "e7na" => "إحنا",
+        "howa" => "هو",
+        "heya" => "هي",
+        "homa" => "هم",
+        "eh" => "إيه",
+        "eih" => "إيه",
+        "leh" => "ليه",
+        "leih" => "ليه",
+        "fen" => "فين",
+        "fein" => "فين",
+        "emta" => "إمتى",
+        "ezayak" => "إزيك",
+        "ezayek" => "إزيك",
+        "ezayokom" => "إزيكم",
+        "3amel" => "عامل",
+        "3amla" => "عاملة",
+        "3amlen" => "عاملين",
+        "tamam" => "تمام",
+        "tmam" => "تمام",
+        "kwayes" => "كويس",
+        "kways" => "كويس",
+        "el7amd" => "الحمد",
+        "lellah" => "لله",
+        "el7amdolellah" => "الحمد لله",
+        "insha2allah" => "إن شاء الله",
+        "inshallah" => "إن شاء الله",
+        "nsha2allah" => "إن شاء الله",
+        "mashy" => "ماشي",
+        "mashi" => "ماشي",
+        "7ader" => "حاضر",
+        "tayeb" => "طيب",
+        "yalla" => "يلا",
+        "yala" => "يلا",
+        "bena" => "بينا",
+        "beina" => "بينا",
+        "3ashan" => "عشان",
+        "3shan" => "عشان",
+        "3alashan" => "علشان",
+        "mesh" => "مش",
+        "msh" => "مش",
+        "bas" => "بس",
+        "bs" => "بس",
+        "keda" => "كده",
+        "kda" => "كدا",
+        "delwa2ty" => "دلوقتي",
+        "dlw2ty" => "دلوقتي",
+        "delwaty" => "دلوقتي",
+        "elnaharda" => "النهاردة",
+        "nharda" => "نهاردة",
+        "bokra" => "بكرة",
+        "bkra" => "بكرة",
+        "embare7" => "إمبارح",
+        "mbare7" => "إمبارح",
+        "3ayez" => "عايز",
+        "3ayz" => "عايز",
+        "3ayza" => "عايزة",
+        "3ayzen" => "عايزين",
+        "ba7ebak" => "بحبك",
+        "ba7ebek" => "بحبك",
+        "7abiby" => "حبيبي",
+        "7abibi" => "حبيبي",
+        "ya" => "يا",
+        "sa7by" => "صاحبي",
+        "sa7bi" => "صاحبي",
+        "a5oya" => "أخويا",
+        "fe" => "في",
+        "fi" => "في",
+        "men" => "من",
+        "mn" => "من",
+        "3ala" => "على",
+        "3la" => "على",
+        "ma3a" => "مع",
+        "m3a" => "مع",
+        "da" => "ده",
+        "de" => "دي",
+        "di" => "دي",
+        "dol" => "دول",
+        "elly" => "اللي",
+        "elli" => "اللي",
+        "ely" => "اللي",
+        "7ad" => "حد",
+        "7aga" => "حاجة",
+        "shwaya" => "شوية",
+        "shwya" => "شوية",
+        "kteer" => "كتير",
+        "ktir" => "كتير",
+        "awy" => "أوي",
+        "awi" => "أوي",
+        "momken" => "ممكن",
+        "mmkn" => "ممكن",
+        "lazem" => "لازم",
+        "lzm" => "لازم",
+        "akeed" => "أكيد",
+        "akid" => "أكيد",
+        "shokran" => "شكراً",
+        "3afwan" => "عفواً",
+        "wallahy" => "والله",
+        "wlahy" => "والله",
+        "ya3ny" => "يعني",
+        "y3ny" => "يعني",
+        _ => "",
+    }
+}
+
+priv fn ar_letter(c: std.text.Char) -> Option<str> {
+    match c {
+        1575 => .Some("a"),  // ا
+        1571 => .Some("a"),  // أ
+        1573 => .Some("e"),  // إ
+        1570 => .Some("2a"),  // آ
+        1569 => .Some("2"),  // ء
+        1572 => .Some("2"),  // ؤ
+        1574 => .Some("2"),  // ئ
+        1576 => .Some("b"),  // ب
+        1578 => .Some("t"),  // ت
+        1579 => .Some("th"),  // ث
+        1580 => .Some("g"),  // ج
+        1581 => .Some("7"),  // ح
+        1582 => .Some("5"),  // خ
+        1583 => .Some("d"),  // د
+        1584 => .Some("z"),  // ذ
+        1585 => .Some("r"),  // ر
+        1586 => .Some("z"),  // ز
+        1587 => .Some("s"),  // س
+        1588 => .Some("sh"),  // ش
+        1589 => .Some("9"),  // ص
+        1590 => .Some("9'"),  // ض
+        1591 => .Some("6"),  // ط
+        1592 => .Some("6'"),  // ظ
+        1593 => .Some("3"),  // ع
+        1594 => .Some("3'"),  // غ
+        1601 => .Some("f"),  // ف
+        1602 => .Some("8"),  // ق
+        1603 => .Some("k"),  // ك
+        1604 => .Some("l"),  // ل
+        1605 => .Some("m"),  // م
+        1606 => .Some("n"),  // ن
+        1607 => .Some("h"),  // ه
+        1577 => .Some("a"),  // ة
+        1608 => .Some("w"),  // و
+        1610 => .Some("y"),  // ي
+        1609 => .Some("a"),  // ى
+        1614 => .Some("a"),  // َ
+        1615 => .Some("o"),  // ُ
+        1616 => .Some("e"),  // ِ
+        1618 => .Some(""),  // ْ
+        1617 => .Some(""),  // ّ
+        1611 => .Some("an"),  // ً
+        1612 => .Some("on"),  // ٌ
+        1613 => .Some("en"),  // ٍ
+        1567 => .Some("?"),  // ؟
+        1548 => .Some(","),  // ،
+        1563 => .Some(";"),  // ؛
+        _ => .None,
+    }
+}
+
+priv fn franco_letter(c: std.text.Char) -> Option<str> {
+    match c {
+        50 => .Some("ء"),  // 2
+        51 => .Some("ع"),  // 3
+        52 => .Some("ش"),  // 4
+        53 => .Some("خ"),  // 5
+        54 => .Some("ط"),  // 6
+        55 => .Some("ح"),  // 7
+        56 => .Some("ق"),  // 8
+        57 => .Some("ص"),  // 9
+        97 => .Some("ا"),  // a
+        98 => .Some("ب"),  // b
+        99 => .Some("ك"),  // c
+        100 => .Some("د"),  // d
+        101 => .Some("ي"),  // e
+        102 => .Some("ف"),  // f
+        103 => .Some("ج"),  // g
+        104 => .Some("ه"),  // h
+        105 => .Some("ي"),  // i
+        106 => .Some("ج"),  // j
+        107 => .Some("ك"),  // k
+        108 => .Some("ل"),  // l
+        109 => .Some("م"),  // m
+        110 => .Some("ن"),  // n
+        111 => .Some("و"),  // o
+        112 => .Some("ب"),  // p
+        113 => .Some("ق"),  // q
+        114 => .Some("ر"),  // r
+        115 => .Some("س"),  // s
+        116 => .Some("ت"),  // t
+        117 => .Some("و"),  // u
+        118 => .Some("ف"),  // v
+        119 => .Some("و"),  // w
+        120 => .Some("كس"),  // x
+        121 => .Some("ي"),  // y
+        122 => .Some("ز"),  // z
+        63 => .Some("؟"),  // ?
+        44 => .Some("،"),  // ,
+        59 => .Some("؛"),  // ;
+        _ => .None,
+    }
+}
+// END GENERATED TABLES
+
+priv fn is_space(c: std.text.Char) -> bool {
+    c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12 || c == 160
+}
+
+priv fn is_sep(c: u32, franco: bool) -> bool {
+    if franco {
+        // ? . , ! ; : " ' ( ) [ ] { }
+        c == 63 || c == 46 || c == 44 || c == 33 || c == 59 || c == 58 || c == 34 || c == 39 || c == 40 || c == 41 || c == 91 || c == 93 || c == 123 || c == 125
+    } else {
+        // ؟ ، ؛ . , ! ? " ' ( ) [ ] { }
+        c == 0x61f || c == 0x60c || c == 0x61b || c == 46 || c == 44 || c == 33 || c == 63 || c == 34 || c == 39 || c == 40 || c == 41 || c == 91 || c == 93 || c == 123 || c == 125
+    }
+}
+
+priv fn char_count(s: str) -> u64 {
+    let n: u64 = 0
+    for c in s.chars() {
+        n += 1
+    }
+    n
+}
+
+priv fn chars_of(s: str) -> Vec<std.text.Char> {
+    let v: Vec<std.text.Char> = []
+    for c in s.chars() {
+        v.push(c)
+    }
+    v
+}
+
+priv fn all_space(s: str) -> bool {
+    if s.is_empty() {
+        return false
+    }
+    for c in s.chars() {
+        if !is_space(c) {
+            return false
+        }
+    }
+    true
+}
+
+priv fn tokenize(text: str, franco: bool) -> Vec<str> {
+    let tokens: Vec<str> = []
+    let i: u64 = 0
+    while i < text.len() {
+        let start = i
+        let first = std.text.decode_char(text, i)
+        if is_space(first.c) {
+            while i < text.len() {
+                let d = std.text.decode_char(text, i)
+                if !is_space(d.c) {
+                    break
+                }
+                i += d.len
+            }
+        } else if is_sep(first.c, franco) {
+            i += first.len
+        } else {
+            while i < text.len() {
+                let d = std.text.decode_char(text, i)
+                if is_space(d.c) || is_sep(d.c, franco) {
+                    break
+                }
+                i += d.len
+            }
+        }
+        tokens.push(text[start..i].clone())
+    }
+    tokens
+}
+
+priv fn is_ascii_alnum(c: std.text.Char) -> bool {
+    (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+}
+
+priv fn all_latin_digit_underscore(s: str) -> bool {
+    if s.is_empty() {
+        return false
+    }
+    for c in s.chars() {
+        if !is_ascii_alnum(c) && c != 95 {
+            return false
+        }
+    }
+    true
+}
+
+priv fn all_digits(s: str) -> bool {
+    if s.is_empty() {
+        return false
+    }
+    for c in s.chars() {
+        if c < 48 || c > 57 {
+            return false
+        }
+    }
+    true
+}
+
+priv fn has_arabic(s: str) -> bool {
+    for c in s.chars() {
+        if c >= 0x600 && c <= 0x6ff {
+            return true
+        }
+    }
+    false
+}
+
+
+pub fn convert_arabic_to_franco(text: str) -> str {
+    let out = ""
+    for token in tokenize(text, false) {
+        if token.is_empty() || all_space(token) {
+            out.push(token)
+            continue
+        }
+        let tchars = chars_of(token)
+        if tchars.len() == 1 {
+            let c = tchars[0]
+            if ar_letter(c) is .Some(v) && v != "" && !(c >= 0x621 && c <= 0x64a) {
+                out.push(v)
+                continue
+            }
+        }
+        if all_latin_digit_underscore(token) {
+            out.push(token)
+            continue
+        }
+        let hit = ar_dict(token)
+        if hit != "" {
+            out.push(hit)
+            continue
+        }
+        let word = token.clone()
+        let prefix = ""
+        if word.starts_with("ال") && char_count(word) > 3 {
+            prefix = "el"
+            word = word[4..].clone()
+        } else if word.starts_with("وال") && char_count(word) > 4 {
+            prefix = "wel"
+            word = word[6..].clone()
+        } else if word.starts_with("بال") && char_count(word) > 4 {
+            prefix = "bel"
+            word = word[6..].clone()
+        }
+        let result = prefix.clone()
+        let wchars = chars_of(word)
+        let i: u64 = 0
+        while i < wchars.len() {
+            let c = wchars[i]
+            let next: std.text.Char = if i + 1 < wchars.len() { wchars[i + 1] } else { 0 }
+            if next == 0x651 {
+                if ar_letter(c) is .Some(v) && v != "" {
+                    result.push(v)
+                    result.push(v)
+                    i += 2
+                    continue
+                }
+            }
+            if (c == 0x623 || c == 0x625) && i > 0 {
+                result.push("2")
+                i += 1
+                continue
+            }
+            if c == 0x627 && i == 0 && prefix == "" {
+                result.push("a")
+                i += 1
+                continue
+            }
+            if ar_letter(c) is .Some(v) {
+                result.push(v)
+            } else {
+                result.push_char(c)
+            }
+            i += 1
+        }
+        out.push(result)
+    }
+    out
+}
+
+
+pub fn convert_franco_to_arabic(text: str) -> str {
+    let out = ""
+    for token in tokenize(text, true) {
+        if token.is_empty() || all_space(token) {
+            out.push(token)
+            continue
+        }
+        let tchars = chars_of(token)
+        if tchars.len() == 1 {
+            let c = tchars[0]
+            if franco_letter(c) is .Some(v) && !is_ascii_alnum(c) {
+                out.push(v)
+                continue
+            }
+        }
+        if has_arabic(token) {
+            out.push(token)
+            continue
+        }
+        if all_digits(token) {
+            out.push(token)
+            continue
+        }
+        let lower = std.text.lower(token)
+        let hit = fr_dict(lower)
+        if hit != "" {
+            out.push(hit)
+            continue
+        }
+        let w = lower.clone()
+        let prefix = ""
+        if w.starts_with("el") && char_count(w) > 3 {
+            prefix = "ال"
+            w = w[2..].clone()
+        } else if w.starts_with("al") && char_count(w) > 3 {
+            prefix = "ال"
+            w = w[2..].clone()
+        }
+        w = w.replace("3'", "غ")
+        w = w.replace("6'", "ظ")
+        w = w.replace("9'", "ض")
+        w = w.replace("7'", "خ")
+        w = w.replace("2'", "غ")
+        w = w.replace("sh", "ش")
+        w = w.replace("ch", "ش")
+        w = w.replace("kh", "خ")
+        w = w.replace("gh", "غ")
+        w = w.replace("th", "ث")
+        w = w.replace("dh", "ذ")
+        w = w.replace("ph", "ف")
+        w = w.replace("oo", "و")
+        w = w.replace("ou", "و")
+        w = w.replace("ee", "ي")
+        w = w.replace("ei", "ي")
+        w = w.replace("ai", "اي")
+        w = w.replace("aa", "ا")
+        let result = prefix.clone()
+        let out_count: u64 = char_count(prefix)
+        let last_is_arabic_letter = prefix != ""
+        let wchars = chars_of(w)
+        let i: u64 = 0
+        while i < wchars.len() {
+            let c = wchars[i]
+            if i == 0 && prefix == "" && (c == 97 || c == 101 || c == 105 || c == 111) {
+                if c == 101 || c == 105 {
+                    result.push("إ")
+                    last_is_arabic_letter = false
+                } else {
+                    result.push("أ")
+                    last_is_arabic_letter = false
+                }
+                out_count += 1
+                i += 1
+                continue
+            }
+            if i == wchars.len() - 1 && (c == 97 || c == 104) && out_count >= 2 {
+                if c == 97 {
+                    result.push("ة")
+                    last_is_arabic_letter = true
+                } else {
+                    result.push("ه")
+                    last_is_arabic_letter = true
+                }
+                out_count += 1
+                i += 1
+                continue
+            }
+            if i > 0 && i < wchars.len() - 1 && (c == 101 || c == 111) && last_is_arabic_letter {
+                if c == 111 {
+                    result.push("و")
+                    last_is_arabic_letter = true
+                    out_count += 1
+                }
+                i += 1
+                continue
+            }
+            if franco_letter(c) is .Some(v) {
+                result.push(v)
+                let vchars = chars_of(v)
+                out_count += vchars.len()
+                last_is_arabic_letter = vchars[vchars.len() - 1] >= 0x628 && vchars[vchars.len() - 1] <= 0x64a
+            } else {
+                result.push_char(c)
+                out_count += 1
+                last_is_arabic_letter = c >= 0x628 && c <= 0x64a
+            }
+            i += 1
+        }
+        out.push(result)
+    }
+    out
+}
+
+pub fn detect_arabic(text: str) -> Option<bool> {
+    let arabic: u64 = 0
+    let latin: u64 = 0
+    for c in text.chars() {
+        if c >= 0x600 && c <= 0x6ff {
+            arabic += 1
+        }
+        if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) {
+            latin += 1
+        }
+    }
+    if arabic == 0 && latin == 0 {
+        return .None
+    }
+    .Some(arabic >= latin)
+}
+
+pub fn convert_auto(text: str) -> str {
+    if detect_arabic(text) is .Some(true) {
+        convert_arabic_to_franco(text)
+    } else {
+        convert_franco_to_arabic(text)
+    }
+}
+
+
+// Browser bridge: mode 0 = auto-detect, 1 = Arabic to Franco,
+// 2 = Franco to Arabic. Returns bytes written, or the negative of the
+// bytes needed when the output buffer is too small. Input is UTF-8;
+// invalid bytes become U+FFFD (browser TextEncoder output is always valid).
+@export("convert")
+pub fn convert_export(input: [u8], mut output: [u8], mode: u32) -> i32 {
+    let text = std.text.from_utf8_lossy(input)
+    let result = if mode == 1 {
+        convert_arabic_to_franco(text)
+    } else if mode == 2 {
+        convert_franco_to_arabic(text)
+    } else {
+        convert_auto(text)
+    }
+    if result.len() > output.len() {
+        return 0 - result.len().to_i32()
+    }
+    let i: u64 = 0
+    while i < result.len() {
+        output[i] = result.byte(i)
+        i += 1
+    }
+    result.len().to_i32()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() > 0 {
+        std.sys.Stdio.write_out("${convert_auto(args[0])}\n")?
+    } else {
+        std.sys.Stdio.write_out("${convert_arabic_to_franco("ازيك عامل ايه؟")}\n")?
+        std.sys.Stdio.write_out("${convert_franco_to_arabic("ezayak 3amel eh?")}\n")?
+    }
+}
+
+
+test "original arabic to franco cases" {
+    assert convert_arabic_to_franco("ازيك عامل ايه؟") == "ezayak 3amel eh?"
+    assert convert_arabic_to_franco("الحمد لله تمام") == "el7amd lellah tamam"
+    assert convert_arabic_to_franco("شكرا يا صاحبي") == "shokran ya sa7by"
+    assert convert_arabic_to_franco("المدرسة كبيرة") == "elmdrsa kbyra"
+    assert convert_arabic_to_franco("hello 123") == "hello 123"
+    assert convert_arabic_to_franco("") == ""
+}
+
+test "original franco to arabic cases" {
+    assert convert_franco_to_arabic("ezayak 3amel eh?") == "إزيك عامل إيه؟"
+    assert convert_franco_to_arabic("el7amd lellah tamam") == "الحمد لله تمام"
+    assert convert_franco_to_arabic("shokran ya sa7by") == "شكراً يا صاحبي"
+    assert convert_franco_to_arabic("123") == "123"
+    assert convert_franco_to_arabic("أنا") == "أنا"
+    assert convert_franco_to_arabic("") == ""
+}
+
+test "original round trip and detection" {
+    let sentence = "أنا عايز أروح بكرة"
+    assert convert_franco_to_arabic(convert_arabic_to_franco(sentence)) == sentence
+    assert detect_arabic("أنا") == .Some(true)
+    assert detect_arabic("ana") == .Some(false)
+    assert detect_arabic("123") == .None
+    assert detect_arabic("") == .None
+}
+
+test "edge cases beyond the original suite" {
+    assert convert_arabic_to_franco("مدرّس") == "mdrrs"
+    assert convert_arabic_to_franco("الشمس") == "elshms"
+    assert convert_arabic_to_franco("والكتاب") == "welktab"
+    assert convert_franco_to_arabic("EL7AMD") == "الحمد"
+    assert convert_franco_to_arabic("shams") == "شامس"
+    assert convert_franco_to_arabic("khaled") == "خالد"
+    assert convert_auto("ازيك") == "ezayak"
+    assert convert_auto("ezayak") == "إزيك"
+}
+
+test "dictionary round trip property" (seed: u64, mut random: std.Tape) {
+    let words = ["أنا", "عايز", "بكرة", "تمام", "ماشي", "صاحبي", "الحمد"]
+    let w = words[random.pick(words.len())]
+    assert convert_franco_to_arabic(convert_arabic_to_franco(w)) == w
+}

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="description" content="Convert Arabic ↔ Franco (Latin-script Arabic) instantly. The conversion engine is written in Blood and compiled to WebAssembly. Offline PWA, no account, no tracking. حوّل بين العربي والفرانكو فورًا، المحرك مكتوب بلغة Blood ومتحوّل لـ WebAssembly." />
+  <link rel="canonical" href="https://el3ssal.github.io/arabic-franco-blood/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Arabic ↔ Franco — Blood Edition" />
+  <meta property="og:description" content="Arabic ↔ Franco converter whose engine is written in Blood and compiled to WebAssembly. Offline PWA, no account, no tracking." />
+  <meta property="og:url" content="https://el3ssal.github.io/arabic-franco-blood/" />
+  <meta property="og:image" content="https://el3ssal.github.io/arabic-franco-blood/og-image.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#f7f5ef" />
+  <title>Arabic ↔ Franco — Blood Edition</title>
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("franco_blood_theme");
+      var isLight = savedTheme !== "dark";
+      document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", isLight ? "#f7f5ef" : "#10131f");
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --bg: #f7f5ef; --bg-dots: #ddd6c6; --surface: #fffdf8;
+      --surface-hover: #f1ecdf; --border: #e0d9c8; --text: #1e2433;
+      --muted: #59627a; --accent: #3f4fb5; --accent-hover: #33439c;
+      --accent-text: #ffffff; --petroleum: #0e6e64; --yellow: #eab308;
+      --blood: #b91c1c; --shadow: 0 20px 40px rgba(30,36,51,.08);
+    }
+    [data-theme="dark"] {
+      --bg: #10131f; --bg-dots: #262b40; --surface: #171b2b;
+      --surface-hover: #1f2438; --border: #2b3150; --text: #f2f0e9;
+      --muted: #a8aec4; --accent: #7c8cff; --accent-hover: #93a3ff;
+      --accent-text: #10131f; --petroleum: #2dd4bf; --yellow: #facc15;
+      --blood: #f87171; --shadow: 0 24px 48px rgba(0,0,0,.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dots) 1.25px, transparent 1.25px);
+      background-size: 20px 20px; color: var(--text); min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: clamp(12px, 3vw, 24px);
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .container {
+      width: 100%; max-width: 920px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: clamp(16px, 3.5vw, 26px); box-shadow: var(--shadow);
+    }
+    header { display: flex; justify-content: space-between; align-items: center;
+             margin-bottom: 14px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon { flex-shrink: 0; }
+    h1 { font-family: Georgia, "Times New Roman", serif;
+         font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 700; letter-spacing: -.02em; }
+    .edition { display: inline-block; vertical-align: middle; margin-inline-start: 8px;
+      font-family: system-ui, sans-serif; font-size: .72rem; font-weight: 700;
+      letter-spacing: .04em; color: var(--blood); border: 1px solid var(--blood);
+      border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    button { background: var(--surface-hover); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 13px; border-radius: 8px;
+      font-size: .84rem; font-weight: 600; cursor: pointer;
+      transition: all .15s ease; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; user-select: none; }
+    button:hover { border-color: var(--muted); }
+    button:active { transform: scale(.97); }
+    .icon-btn { padding: 7px 10px; min-width: 38px; height: 36px; background: var(--bg); }
+    .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .lang-btn { font-size: .8rem; letter-spacing: .03em; font-weight: 700; }
+    button.primary { background: var(--accent); border-color: var(--accent);
+      color: var(--accent-text); min-width: 72px; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .engine-status { display: flex; align-items: center; gap: 8px;
+      font-size: .8rem; color: var(--muted); margin-bottom: 16px; }
+    .engine-status .dot { width: 8px; height: 8px; border-radius: 50%;
+      background: var(--yellow); flex-shrink: 0; }
+    .engine-status.ready .dot { background: var(--petroleum); }
+    .engine-status.failed .dot { background: var(--blood); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; gap: 14px; } }
+    .box { display: flex; flex-direction: column; gap: 8px; }
+    .box-header { display: flex; justify-content: space-between; align-items: center;
+      font-size: .88rem; font-weight: 600; color: var(--muted); min-height: 34px; }
+    .box-header label { cursor: pointer; }
+    textarea { width: 100%; height: clamp(170px, 32vh, 250px); background: var(--bg);
+      color: var(--text); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-size: 1rem; line-height: 1.65; resize: vertical;
+      outline: none; transition: border-color .15s ease, background-color .2s ease; }
+    textarea:focus { border-color: var(--accent); }
+    .box-footer { display: flex; justify-content: space-between; align-items: center;
+      font-size: .76rem; color: var(--muted); padding: 0 4px; }
+    .actions { display: flex; gap: 6px; }
+    .legend { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+    .chip { background: var(--bg); border: 1px solid var(--border); padding: 4px 9px;
+      border-radius: 6px; font-size: .78rem; color: var(--muted); direction: ltr; }
+    .chip span { color: var(--text); font-weight: 700; }
+    @media (max-width: 420px) {
+      header { margin-bottom: 12px; }
+      button { padding: 6px 10px; font-size: .8rem; }
+      .chip { font-size: .74rem; padding: 3px 7px; }
+    }
+    .skip-link { position: absolute; inset-inline-start: 12px; top: -48px;
+      background: var(--accent); color: var(--accent-text); padding: 8px 14px;
+      border-radius: 8px; z-index: 10; transition: top .15s ease; }
+    .skip-link:focus { top: 12px; }
+    :focus-visible { outline: 3px solid var(--petroleum); outline-offset: 2px; }
+    footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; font-size: .85rem; }
+    footer a { color: var(--petroleum); font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+      button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#inputText" id="skipLink">Skip to converter</a>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img class="brand-icon" src="icon.svg" alt="" width="40" height="40" />
+        <h1><span id="appTitle">Arabic ↔ Franco</span><span class="edition" id="editionBadge">Blood Edition</span></h1>
+      </div>
+      <div class="header-controls">
+        <button id="langBtn" class="icon-btn lang-btn" title="Switch Language / تغيير اللغة" aria-label="Switch Language">ع</button>
+        <button id="themeBtn" class="icon-btn" title="Toggle Theme / تبديل المظهر" aria-label="Toggle Theme">
+          <svg id="sunIcon" viewBox="0 0 24 24" style="display:none">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="moonIcon" viewBox="0 0 24 24">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <p class="engine-status" id="engineStatus" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="engineStatusText">Loading the Blood engine…</span>
+    </p>
+
+    <div class="grid">
+      <div class="box">
+        <div class="box-header">
+          <label id="inputLabel" for="inputText">Text</label>
+          <div class="actions">
+            <button id="pasteBtn">Paste</button>
+            <button id="clearBtn">Clear</button>
+          </div>
+        </div>
+        <textarea id="inputText" placeholder="Type here..." dir="ltr"></textarea>
+        <div class="box-footer"><span id="inputStats">0 chars | 0 words</span></div>
+      </div>
+      <div class="box">
+        <div class="box-header">
+          <label id="outputLabel" for="outputText">Result</label>
+          <div class="actions">
+            <button id="copyBtn" class="primary">Copy</button>
+          </div>
+        </div>
+        <textarea id="outputText" placeholder="Translation appears here automatically..." readonly dir="ltr"></textarea>
+        <div class="box-footer"><span id="outputStats">0 chars | 0 words</span></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="chip"><span>2</span> = ء / أ</div>
+      <div class="chip"><span>3</span> = ع</div>
+      <div class="chip"><span>3' / gh</span> = غ</div>
+      <div class="chip"><span>5 / kh</span> = خ</div>
+      <div class="chip"><span>6</span> = ط</div>
+      <div class="chip"><span>6'</span> = ظ</div>
+      <div class="chip"><span>7</span> = ح</div>
+      <div class="chip"><span>8 / q</span> = ق</div>
+      <div class="chip"><span>9</span> = ص</div>
+      <div class="chip"><span>9'</span> = ض</div>
+      <div class="chip"><span>sh / 4</span> = ش</div>
+      <div class="chip"><span>th / dh</span> = ث / ذ</div>
+    </div>
+
+    <footer>
+      <a href="about.html" id="aboutLink">About</a>
+      <a href="privacy.html" id="privacyLink">Privacy</a>
+      <a href="https://el3ssal.github.io/arabic-franco/" id="originalLink">Original edition</a>
+      <a href="https://github.com/el3ssal/arabic-franco-blood" id="repoLink">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+    const htmlEl = document.documentElement;
+    const $ = (id) => document.getElementById(id);
+    const inputText = $("inputText"), outputText = $("outputText");
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+    let uiLang = localStorage.getItem("franco_blood_lang") || "en";
+    let theme = localStorage.getItem("franco_blood_theme") || "light";
+    let isArToFranco = true;
+    let clipboardDeniedOrPrompted = false;
+    let engineState = "loading"; // loading | ready | failed
+    let convertWithBlood = null;
+
+    const i18n = {
+      ar: {
+        title: "العربي ↔ الفرانكو", edition: "نسخة Blood",
+        inputLabel: "النص", outputLabel: "النتيجة",
+        paste: "لصق", clear: "مسح", copy: "نسخ", copied: "اتنسخ",
+        placeholderIn: "اكتب الكلام هنا...",
+        placeholderOut: "الترجمة هتظهر هنا تلقائياً...",
+        langSwitch: "EN", about: "عن الأداة", privacy: "الخصوصية",
+        original: "النسخة الأصلية", skip: "تخطي للمحوّل",
+        langAria: "Switch to English", themeAria: "تبديل المظهر",
+        engineLoading: "بيحمّل محرك Blood…",
+        engineReady: "محرك Blood شغال في متصفحك، والتحويل كله بيحصل على جهازك",
+        engineFailed: "محرك Blood ما اتحمّلش. حدّث الصفحة، ولو المشكلة فضلت جرّب النسخة الأصلية من تحت.",
+        stats: (c, w) => `${c} حرف | ${w} كلمة`
+      },
+      en: {
+        title: "Arabic ↔ Franco", edition: "Blood Edition",
+        inputLabel: "Text", outputLabel: "Result",
+        paste: "Paste", clear: "Clear", copy: "Copy", copied: "Copied",
+        placeholderIn: "Type here...",
+        placeholderOut: "Translation appears here automatically...",
+        langSwitch: "ع", about: "About", privacy: "Privacy",
+        original: "Original edition", skip: "Skip to converter",
+        langAria: "التبديل للعربية", themeAria: "Toggle theme",
+        engineLoading: "Loading the Blood engine…",
+        engineReady: "Blood engine running in your browser — conversion happens on your device",
+        engineFailed: "The Blood engine failed to load. Refresh the page, or use the original edition linked below.",
+        stats: (c, w) => `${c} chars | ${w} words`
+      }
+    };
+
+    function updateStats(text, el) {
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      el.textContent = i18n[uiLang].stats(chars, words);
+    }
+
+    function applyTheme(newTheme) {
+      theme = newTheme;
+      htmlEl.setAttribute("data-theme", theme);
+      localStorage.setItem("franco_blood_theme", theme);
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute("content", theme === "dark" ? "#10131f" : "#f7f5ef");
+      }
+      $("sunIcon").style.display = theme === "dark" ? "block" : "none";
+      $("moonIcon").style.display = theme === "dark" ? "none" : "block";
+    }
+
+    function syncDirections() {
+      const defaultDir = uiLang === "ar" ? "rtl" : "ltr";
+      if (!inputText.value.trim()) {
+        inputText.dir = defaultDir;
+        outputText.dir = defaultDir;
+      } else {
+        inputText.dir = isArToFranco ? "rtl" : "ltr";
+        outputText.dir = isArToFranco ? "ltr" : "rtl";
+      }
+    }
+
+    function renderEngineStatus() {
+      const box = $("engineStatus");
+      box.className = "engine-status" +
+        (engineState === "ready" ? " ready" : engineState === "failed" ? " failed" : "");
+      const t = i18n[uiLang];
+      $("engineStatusText").textContent =
+        engineState === "ready" ? t.engineReady :
+        engineState === "failed" ? t.engineFailed : t.engineLoading;
+    }
+
+    function applyLanguage(newLang) {
+      uiLang = newLang;
+      localStorage.setItem("franco_blood_lang", uiLang);
+      htmlEl.lang = uiLang;
+      htmlEl.dir = uiLang === "ar" ? "rtl" : "ltr";
+      const t = i18n[uiLang];
+      $("appTitle").textContent = t.title;
+      $("editionBadge").textContent = t.edition;
+      document.title = t.title + " — " + t.edition;
+      $("inputLabel").textContent = t.inputLabel;
+      $("outputLabel").textContent = t.outputLabel;
+      $("pasteBtn").textContent = t.paste;
+      $("clearBtn").textContent = t.clear;
+      $("copyBtn").textContent = t.copy;
+      $("langBtn").textContent = t.langSwitch;
+      $("langBtn").setAttribute("aria-label", t.langAria);
+      $("themeBtn").setAttribute("aria-label", t.themeAria);
+      $("aboutLink").textContent = t.about;
+      $("privacyLink").textContent = t.privacy;
+      $("originalLink").textContent = t.original;
+      $("skipLink").textContent = t.skip;
+      inputText.placeholder = t.placeholderIn;
+      outputText.placeholder = t.placeholderOut;
+      renderEngineStatus();
+      syncDirections();
+      updateStats(inputText.value, $("inputStats"));
+      updateStats(outputText.value, $("outputStats"));
+    }
+
+    // Direction detection mirrors the original: the first Arabic or Latin
+    // letter decides. The conversion itself runs in the Blood engine.
+    function detectArabic(text) {
+      for (const ch of text) {
+        const c = ch.codePointAt(0);
+        if (c >= 0x0600 && c <= 0x06ff) return true;
+        if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) return false;
+      }
+      return null;
+    }
+
+    function runConversion() {
+      const val = inputText.value;
+      updateStats(val, $("inputStats"));
+      if (!val.trim()) {
+        outputText.value = "";
+        syncDirections();
+        updateStats("", $("outputStats"));
+        return;
+      }
+      const detectedAr = detectArabic(val);
+      if (detectedAr !== null) isArToFranco = detectedAr;
+      syncDirections();
+      if (!convertWithBlood) {
+        outputText.value = "";
+        updateStats("", $("outputStats"));
+        return;
+      }
+      const converted = convertWithBlood(val, isArToFranco ? 1 : 2);
+      outputText.value = converted;
+      updateStats(converted, $("outputStats"));
+    }
+
+    async function loadEngine() {
+      try {
+        const response = await fetch("franco.wasm");
+        if (!response.ok) throw new Error("wasm fetch failed: " + response.status);
+        const bytes = await response.arrayBuffer();
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        const e = instance.exports;
+        if (e.__wasm_call_ctors) e.__wasm_call_ctors();
+        const enc = new TextEncoder(), dec = new TextDecoder();
+        convertWithBlood = (text, mode) => {
+          const input = enc.encode(text);
+          const inPtr = e.blood_alloc(input.length || 1, 16) >>> 0;
+          new Uint8Array(e.memory.buffer, inPtr, input.length).set(input);
+          let cap = Math.max(4096, input.length * 4);
+          for (;;) {
+            const outPtr = e.blood_alloc(cap, 16) >>> 0;
+            const n = e.convert(inPtr, input.length, outPtr, cap, mode);
+            if (n >= 0) {
+              const out = dec.decode(new Uint8Array(e.memory.buffer, outPtr, n));
+              e.blood_free(outPtr, cap);
+              e.blood_free(inPtr, input.length || 1);
+              return out;
+            }
+            e.blood_free(outPtr, cap);
+            cap = -n; // engine reports the exact size it needs
+          }
+        };
+        engineState = "ready";
+      } catch (err) {
+        engineState = "failed";
+        convertWithBlood = null;
+      }
+      renderEngineStatus();
+      runConversion();
+    }
+
+    $("themeBtn").addEventListener("click", () => {
+      applyTheme(theme === "dark" ? "light" : "dark");
+    });
+    $("langBtn").addEventListener("click", () => {
+      applyLanguage(uiLang === "ar" ? "en" : "ar");
+    });
+    inputText.addEventListener("input", runConversion);
+
+    $("copyBtn").addEventListener("click", async () => {
+      if (!outputText.value) return;
+      try {
+        await navigator.clipboard.writeText(outputText.value);
+      } catch {
+        outputText.select();
+        document.execCommand("copy");
+      }
+      $("copyBtn").textContent = i18n[uiLang].copied;
+      setTimeout(() => { $("copyBtn").textContent = i18n[uiLang].copy; }, 1500);
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      inputText.value = "";
+      runConversion();
+      inputText.focus();
+    });
+
+    $("pasteBtn").addEventListener("click", async () => {
+      inputText.focus();
+      if (clipboardDeniedOrPrompted && window.location.protocol === "file:") {
+        document.execCommand("paste");
+        return;
+      }
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: "clipboard-read" });
+          if (status.state === "denied") {
+            clipboardDeniedOrPrompted = true;
+            return;
+          }
+        }
+        const text = await navigator.clipboard.readText();
+        clipboardDeniedOrPrompted = true;
+        inputText.value = text;
+        runConversion();
+      } catch {
+        clipboardDeniedOrPrompted = true;
+        document.execCommand("paste");
+      }
+    });
+
+    applyTheme(theme);
+    applyLanguage(uiLang);
+    const shared = new URLSearchParams(location.search).get("q");
+    if (shared) inputText.value = shared;
+    loadEngine();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

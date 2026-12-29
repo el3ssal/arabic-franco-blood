@@ -1,0 +1,1 @@
+Package { name: "franco_blood", entry: "franco_blood.main", ffi: Ffi { symbols: ["convert"] } }
