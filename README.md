@@ -68,7 +68,7 @@ exists to run Blood, and pretending otherwise would be dishonest.
 
 ## Build it yourself
 
-You need Blood 0.0.26 (the version this port is pinned to; Blood is
+You need Blood 0.0.28 (the version this port is pinned to; Blood is
 pre-alpha and breaks compatibility between releases).
 
 ```bash

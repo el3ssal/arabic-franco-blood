@@ -9,7 +9,7 @@ editions stay identical.
 
 - Conversion behaviour must match the original edition. Any change needs a
   test case in `main.blood` (and ideally the same case in the original).
-- The Blood toolchain is pinned to 0.0.26. Do not bump it in the same change
+- The Blood toolchain is pinned to 0.0.28. Do not bump it in the same change
   as a feature; version bumps are their own change with full re-testing.
 - No silent JavaScript fallback in the page. If the engine cannot load, the
   page must say so.
