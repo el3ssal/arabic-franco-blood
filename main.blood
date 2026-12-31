@@ -1,5 +1,5 @@
 // Arabic <-> Franco converter core, ported from el3ssal/arabic-franco
-// (docs/index.html) to Blood 0.0.26. Dictionaries and rules are generated
+// (docs/index.html) to Blood 0.0.28. Dictionaries and rules are generated
 // from the original tables so behaviour matches the JavaScript version.
 namespace franco_blood
 

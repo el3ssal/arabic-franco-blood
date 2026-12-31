@@ -1,6 +1,6 @@
 // Offline cache for the Blood edition. Bump VERSION on every release so
 // returning visitors get the new engine instead of a stale one.
-const VERSION = "franco-blood-v1";
+const VERSION = "franco-blood-v2";
 const ASSETS = [
   "./",
   "./index.html",
